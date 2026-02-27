@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4 Clouds | Админ-панель</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #07090e;
+            color: #f0f0f0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Шапка админки */
+        .admin-header {
+            background: rgba(7, 9, 14, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid #ff884d;
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-wrap: wrap;
+            gap: 1rem;
+            box-shadow: 0 0 30px rgba(255, 136, 77, 0.3);
+        }
+
+        .admin-logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff884d, #aa55ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .admin-badge {
+            background: #aa55ff;
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 0 20px #aa55ff;
+        }
+
+        .main-link {
+            color: #ffd5b3;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: 0.3s;
+            padding: 0.5rem 1.5rem;
+            border: 1px solid #aa55ff;
+            border-radius: 30px;
+        }
+
+        .main-link:hover {
+            background: rgba(170,85,255,0.2);
+            box-shadow: 0 0 20px #aa55ff;
+            color: white;
+        }
+
+        /* Основной контейнер */
+        .admin-container {
+            padding: 3rem 5%;
+            flex: 1;
+        }
+
+        .admin-title {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, #ff884d, #aa55ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        /* Статистика */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: #0b0c14;
+            border: 1px solid #ff884d40;
+            border-radius: 30px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+            border-left: 4px solid #ff884d;
+            box-shadow: 0 0 30px rgba(170, 85, 255, 0.2);
+        }
+
+        .stat-label {
+            color: #ffd5b3;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: white;
+            text-shadow: 0 0 20px #ff884d;
+        }
+
+        .stat-value small {
+            font-size: 1rem;
+            font-weight: 400;
+            color: #888;
+        }
+
+        /* Панель управления столами */
+        .section-subtitle {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: #ffd5b3;
+            border-bottom: 2px solid #ff884d40;
+            padding-bottom: 0.5rem;
+        }
+
+        .tables-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .table-card {
+            background: #0f111c;
+            border: 2px solid;
+            border-radius: 30px;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: 0.3s;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+        }
+
+        .table-card.status-free {
+            border-color: #4aff8d;
+            box-shadow: 0 0 30px rgba(74,255,141,0.3);
+        }
+
+        .table-card.status-occupied {
+            border-color: #ff4d4d;
+            box-shadow: 0 0 30px rgba(255,77,77,0.3);
+        }
+
+        .table-card.status-maintenance {
+            border-color: #ffaa33;
+            box-shadow: 0 0 30px rgba(255,170,51,0.3);
+        }
+
+        .table-neon {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 30% 30%, currentColor 0%, transparent 70%);
+            opacity: 0.1;
+            pointer-events: none;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .table-number {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: white;
+            text-shadow: 0 0 10px currentColor;
+        }
+
+        .table-status-badge {
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-free .table-status-badge {
+            background: rgba(74,255,141,0.1);
+            border: 1px solid #4aff8d;
+            color: #4aff8d;
+        }
+
+        .status-occupied .table-status-badge {
+            background: rgba(255,77,77,0.1);
+            border: 1px solid #ff4d4d;
+            color: #ff4d4d;
+        }
+
+        .status-maintenance .table-status-badge {
+            background: rgba(255,170,51,0.1);
+            border: 1px solid #ffaa33;
+            color: #ffaa33;
+        }
+
+        /* Кнопки управления статусом */
+        .status-controls {
+            display: flex;
+            gap: 0.5rem;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        .status-btn {
+            flex: 1;
+            padding: 0.6rem;
+            border: none;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: transparent;
+        }
+
+        .status-btn.free {
+            border: 2px solid #4aff8d;
+            color: #4aff8d;
+        }
+
+        .status-btn.free:hover,
+        .status-btn.free.active {
+            background: #4aff8d;
+            color: #0b0c10;
+            box-shadow: 0 0 30px #4aff8d;
+        }
+
+        .status-btn.occupied {
+            border: 2px solid #ff4d4d;
+            color: #ff4d4d;
+        }
+
+        .status-btn.occupied:hover,
+        .status-btn.occupied.active {
+            background: #ff4d4d;
+            color: #0b0c10;
+            box-shadow: 0 0 30px #ff4d4d;
+        }
+
+        .status-btn.maintenance {
+            border: 2px solid #ffaa33;
+            color: #ffaa33;
+        }
+
+        .status-btn.maintenance:hover,
+        .status-btn.maintenance.active {
+            background: #ffaa33;
+            color: #0b0c10;
+            box-shadow: 0 0 30px #ffaa33;
+        }
+
+        /* Список броней */
+        .bookings-list {
+            margin: 1rem 0;
+            background: #0b0c14;
+            border-radius: 20px;
+            padding: 1rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .bookings-title {
+            color: #ffd5b3;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .booking-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem;
+            border-bottom: 1px solid #ffffff10;
+            transition: 0.3s;
+            gap: 0.5rem;
+        }
+
+        .booking-item:last-child {
+            border-bottom: none;
+        }
+
+        .booking-item:hover {
+            background: #1a1a2e;
+            border-radius: 15px;
+        }
+
+        .booking-time {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #ff884d;
+            min-width: 70px;
+        }
+
+        .booking-info {
+            flex: 1;
+            margin: 0 0.5rem;
+        }
+
+        .booking-name {
+            color: white;
+            font-size: 0.95rem;
+        }
+
+        .booking-phone {
+            color: #888;
+            font-size: 0.8rem;
+        }
+
+        .cancel-btn {
+            background: transparent;
+            border: 2px solid #ff4d4d;
+            color: #ff4d4d;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            white-space: nowrap;
+        }
+
+        .cancel-btn:hover {
+            background: #ff4d4d;
+            color: #0b0c10;
+            box-shadow: 0 0 20px #ff4d4d;
+        }
+
+        .no-bookings {
+            color: #888;
+            text-align: center;
+            padding: 1rem;
+            font-style: italic;
+        }
+
+        /* Форма добавления брони */
+        .add-booking {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px dashed #ffffff20;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .add-input {
+            flex: 1;
+            min-width: 120px;
+            background: #0b0c14;
+            border: 2px solid #ff884d;
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
+            color: white;
+            font-family: inherit;
+        }
+
+        .add-input::placeholder {
+            color: #666;
+        }
+
+        .add-input:focus {
+            outline: none;
+            border-color: #aa55ff;
+            box-shadow: 0 0 20px #aa55ff;
+        }
+
+        .add-btn {
+            background: #ff884d;
+            border: none;
+            border-radius: 20px;
+            padding: 0.5rem 1.5rem;
+            color: #0b0c10;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            white-space: nowrap;
+        }
+
+        .add-btn:hover {
+            box-shadow: 0 0 30px #ff884d;
+            transform: scale(1.05);
+        }
+
+        /* История */
+        .history-section {
+            background: #0b0c14;
+            border: 1px solid #ff884d40;
+            border-radius: 40px;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .history-title {
+            font-size: 1.5rem;
+            color: #ffd5b3;
+        }
+
+        .clear-btn {
+            background: transparent;
+            border: 2px solid #ff4d4d;
+            color: #ff4d4d;
+            padding: 0.5rem 1.5rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .clear-btn:hover {
+            background: #ff4d4d;
+            color: #0b0c10;
+            box-shadow: 0 0 30px #ff4d4d;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            background: #0f111c;
+            border-left: 4px solid;
+            border-radius: 10px;
+            padding: 0.8rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .history-item.booking { border-left-color: #4aff8d; }
+        .history-item.cancel { border-left-color: #ff4d4d; }
+        .history-item.status { border-left-color: #ffaa33; }
+
+        .history-time {
+            color: #888;
+            font-size: 0.8rem;
+        }
+
+        /* Уведомления */
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #0b0c14;
+            border: 2px solid;
+            border-radius: 40px;
+            padding: 1rem 2rem;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 0 40px;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Адаптивность */
+        @media (max-width: 700px) {
+            .admin-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .tables-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .booking-item {
+                flex-wrap: wrap;
+            }
+            
+            .cancel-btn {
+                width: 100%;
+            }
+            
+            .add-booking {
+                flex-direction: column;
+            }
+            
+            .status-controls {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Шапка админки -->
+    <div class="admin-header">
+        <div class="admin-logo">4 CLOUDS | АДМИН</div>
+        <div class="admin-badge">⚡ Управление столами и бронями</div>
+        <a href="index.html" class="main-link" target="_blank">
+            <span>←</span> На сайт
+        </a>
+    </div>
+
+    <!-- Основной контент -->
+    <div class="admin-container">
+        <h1 class="admin-title">⚙️ Панель управления</h1>
+        
+        <!-- Статистика -->
+        <div class="stats-grid" id="stats">
+            <div class="stat-card">
+                <div class="stat-label">Всего столов</div>
+                <div class="stat-value">4</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Свободно</div>
+                <div class="stat-value" id="freeCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Занято</div>
+                <div class="stat-value" id="occupiedCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Всего броней</div>
+                <div class="stat-value" id="totalBookings">0</div>
+            </div>
+        </div>
+
+        <h2 class="section-subtitle">🪑 Управление столами и бронями</h2>
+        
+        <!-- Сетка столов -->
+        <div class="tables-grid" id="tablesGrid">
+            <!-- Столы будут добавлены через JavaScript -->
+        </div>
+
+        <!-- История действий -->
+        <div class="history-section">
+            <div class="history-header">
+                <h3 class="history-title">📋 История действий</h3>
+                <button class="clear-btn" onclick="clearHistory()">Очистить историю</button>
+            </div>
+            <div class="history-list" id="historyList">
+                <!-- История будет добавлена через JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Состояние приложения
+        let tableStatuses = {
+            1: 'free',
+            2: 'free',
+            3: 'free',
+            4: 'free'
+        };
+        
+        let bookings = [];
+        let actionHistory = [];
+        
+        // Доступное время
+        const TIME_SLOTS = [
+            "15:00", "16:00", "17:00", "18:00", "19:00", 
+            "20:00", "21:00", "22:00", "23:00", "00:00", 
+            "01:00", "02:00", "03:00"
+        ];
+
+        // Загрузка данных
+        function loadData() {
+            const savedStatuses = localStorage.getItem('4clouds_tableStatuses');
+            if (savedStatuses) {
+                tableStatuses = JSON.parse(savedStatuses);
+            }
+            
+            const saved = localStorage.getItem('4clouds_bookings');
+            if (saved) {
+                bookings = JSON.parse(saved);
+            }
+            
+            const savedHistory = localStorage.getItem('4clouds_history');
+            if (savedHistory) {
+                actionHistory = JSON.parse(savedHistory);
+            }
+        }
+
+        // Сохранение данных
+        function saveData() {
+            localStorage.setItem('4clouds_tableStatuses', JSON.stringify(tableStatuses));
+            localStorage.setItem('4clouds_bookings', JSON.stringify(bookings));
+            localStorage.setItem('4clouds_history', JSON.stringify(actionHistory));
+        }
+
+        // Получить брони для стола
+        function getBookingsForTable(tableId) {
+            const tableName = `Стол №${tableId}`;
+            return bookings.filter(b => b.table === tableName)
+                          .sort((a, b) => a.datetime.localeCompare(b.datetime));
+        }
+
+        // Изменение статуса стола
+        window.changeTableStatus = function(tableId, status) {
+            const oldStatus = tableStatuses[tableId];
+            tableStatuses[tableId] = status;
+            
+            addToHistory(`🔄 Стол №${tableId}: ${getStatusText(oldStatus)} → ${getStatusText(status)}`, 'status');
+            
+            saveData();
+            renderTables();
+            showNotification(`Статус стола №${tableId} изменен`, getStatusColor(status));
+        };
+
+        // Рендер столов
+        function renderTables() {
+            const grid = document.getElementById('tablesGrid');
+            if (!grid) return;
+
+            let html = '';
+
+            for (let i = 1; i <= 4; i++) {
+                const status = tableStatuses[i] || 'free';
+                const tableBookings = getBookingsForTable(i);
+                
+                // Генерируем список броней
+                let bookingsHtml = '';
+                if (tableBookings.length > 0) {
+                    bookingsHtml = '<div class="bookings-list"><div class="bookings-title">📅 Забронировано:</div>';
+                    
+                    tableBookings.forEach(booking => {
+                        bookingsHtml += `
+                            <div class="booking-item">
+                                <span class="booking-time">${booking.datetime.split(' ')[1]}</span>
+                                <div class="booking-info">
+                                    <div class="booking-name">${booking.name}</div>
+                                    <div class="booking-phone">${booking.phone}</div>
+                                </div>
+                                <button class="cancel-btn" onclick="cancelBooking('${booking.id}')">
+                                    ✕ Отменить
+                                </button>
+                            </div>
+                        `;
+                    });
+                    
+                    bookingsHtml += '</div>';
+                } else {
+                    bookingsHtml = '<div class="no-bookings">✅ Нет броней</div>';
+                }
+
+                html += `
+                    <div class="table-card status-${status}">
+                        <div class="table-neon"></div>
+                        <div class="table-header">
+                            <span class="table-number">СТОЛ №${i}</span>
+                            <span class="table-status-badge">${getStatusText(status)}</span>
+                        </div>
+                        
+                        <!-- Кнопки управления статусом -->
+                        <div class="status-controls">
+                            <button class="status-btn free ${status === 'free' ? 'active' : ''}" 
+                                    onclick="changeTableStatus(${i}, 'free')">
+                                ✅ Свободен
+                            </button>
+                            <button class="status-btn occupied ${status === 'occupied' ? 'active' : ''}" 
+                                    onclick="changeTableStatus(${i}, 'occupied')">
+                                🔴 Занят
+                            </button>
+                            <button class="status-btn maintenance ${status === 'maintenance' ? 'active' : ''}" 
+                                    onclick="changeTableStatus(${i}, 'maintenance')">
+                                ⚠️ Техобслуживание
+                            </button>
+                        </div>
+                        
+                        ${bookingsHtml}
+
+                        <!-- Форма добавления брони (только для свободных столов) -->
+                        ${status === 'free' ? `
+                            <div class="add-booking">
+                                <input type="text" class="add-input" id="name-${i}" placeholder="Имя" value="Гость">
+                                <input type="text" class="add-input" id="phone-${i}" placeholder="Телефон" value="+7">
+                                <select class="add-input" id="time-${i}">
+                                    <option value="">Время</option>
+                                    ${TIME_SLOTS.map(time => {
+                                        const isBooked = tableBookings.some(b => b.datetime.includes(time));
+                                        return `<option value="${time}" ${isBooked ? 'disabled' : ''}>${time} ${isBooked ? '(занято)' : ''}</option>`;
+                                    }).join('')}
+                                </select>
+                                <button class="add-btn" onclick="addBooking(${i})">➕ Добавить</button>
+                            </div>
+                        ` : `
+                            <div style="text-align: center; padding: 1rem; color: #888; background: #0b0c14; border-radius: 20px; margin-top: 1rem;">
+                                ${status === 'occupied' ? '🔴 Стол занят - бронирование недоступно' : '⚠️ Стол на техобслуживании'}
+                            </div>
+                        `}
+                    </div>
+                `;
+            }
+
+            grid.innerHTML = html;
+            updateStats();
+        }
+
+        // Добавление брони
+        window.addBooking = function(tableId) {
+            const name = document.getElementById(`name-${tableId}`).value.trim();
+            const phone = document.getElementById(`phone-${tableId}`).value.trim();
+            const time = document.getElementById(`time-${tableId}`).value;
+            
+            if (!name || !phone || !time) {
+                showNotification('Заполните все поля', '#ffaa33');
+                return;
+            }
+
+            // Получаем сегодняшнюю дату
+            const today = new Date();
+            const dateStr = `${today.getDate()}.${today.getMonth()+1}.${today.getFullYear()}`;
+            
+            const newBooking = {
+                id: Date.now() + Math.random(),
+                name: name,
+                phone: phone,
+                table: `Стол №${tableId}`,
+                datetime: `${dateStr} ${time}`,
+                timestamp: new Date().toISOString()
+            };
+
+            bookings.push(newBooking);
+            
+            // Добавляем в историю
+            addToHistory(`➕ Добавлена бронь: Стол №${tableId} на ${time} для ${name}`, 'booking');
+            
+            saveData();
+            renderTables();
+            showNotification(`Бронь добавлена на ${time}`, '#4aff8d');
+        };
+
+        // Отмена брони
+        window.cancelBooking = function(bookingId) {
+            if (!confirm('Отменить эту бронь?')) return;
+            
+            const booking = bookings.find(b => b.id == bookingId);
+            if (booking) {
+                // Добавляем в историю
+                addToHistory(`✕ Отменена бронь: ${booking.table} на ${booking.datetime.split(' ')[1]}`, 'cancel');
+                
+                // Удаляем
+                bookings = bookings.filter(b => b.id != bookingId);
+                saveData();
+                renderTables();
+                showNotification('Бронь отменена', '#ff4d4d');
+            }
+        };
+
+        // Добавление в историю
+        function addToHistory(action, type) {
+            const time = new Date().toLocaleString('ru-RU', {
+                hour: '2-digit',
+                minute: '2-digit',
+                day: '2-digit',
+                month: '2-digit'
+            });
+            
+            actionHistory.unshift({
+                time,
+                action,
+                type
+            });
+            
+            if (actionHistory.length > 50) {
+                actionHistory.pop();
+            }
+            
+            renderHistory();
+        }
+
+        // Рендер истории
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            if (!list) return;
+            
+            let html = '';
+            actionHistory.forEach(item => {
+                html += `
+                    <div class="history-item ${item.type}">
+                        <span>${item.action}</span>
+                        <span class="history-time">${item.time}</span>
+                    </div>
+                `;
+            });
+            
+            list.innerHTML = html || '<div class="no-bookings">История пуста</div>';
+        }
+
+        // Очистка истории
+        window.clearHistory = function() {
+            if (confirm('Очистить историю?')) {
+                actionHistory = [];
+                saveData();
+                renderHistory();
+                showNotification('История очищена', '#ff4d4d');
+            }
+        };
+
+        // Обновление статистики
+        function updateStats() {
+            const freeCount = Object.values(tableStatuses).filter(s => s === 'free').length;
+            const occupiedCount = Object.values(tableStatuses).filter(s => s === 'occupied').length;
+            
+            document.getElementById('freeCount').textContent = freeCount;
+            document.getElementById('occupiedCount').textContent = occupiedCount;
+            document.getElementById('totalBookings').textContent = bookings.length;
+        }
+
+        // Вспомогательные функции
+        function getStatusText(status) {
+            const map = {
+                'free': 'СВОБОДЕН',
+                'occupied': 'ЗАНЯТ',
+                'maintenance': 'ТЕХОБСЛУЖИВАНИЕ'
+            };
+            return map[status] || status;
+        }
+
+        function getStatusColor(status) {
+            const map = {
+                'free': '#4aff8d',
+                'occupied': '#ff4d4d',
+                'maintenance': '#ffaa33'
+            };
+            return map[status] || '#ff884d';
+        }
+
+        // Показ уведомлений
+        function showNotification(message, color) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.style.borderColor = color;
+            notification.style.boxShadow = `0 0 40px ${color}`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideIn 0.3s reverse';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Инициализация
+        function init() {
+            loadData();
+            renderTables();
+            renderHistory();
+            
+            // Автосохранение
+            window.addEventListener('beforeunload', saveData);
+        }
+
+        // Запуск
+        init();
+    </script>
+</body>
+</html>

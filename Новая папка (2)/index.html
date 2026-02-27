@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>4 Clouds | Кальян-бар</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #07090e;
+            color: #f0f0f0;
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+        
+        :root {
+            --neon-orange: #ff884d;
+            --neon-purple: #aa55ff;
+            --neon-green: #4aff8d;
+            --neon-red: #ff4d4d;
+            --neon-yellow: #ffaa33;
+        }
+        
+        /* Дым */
+        .smoke-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 2;
+            mix-blend-mode: screen;
+        }
+        .smoke-layer {
+            position: absolute;
+            width: 100%; height: 100%;
+            background: radial-gradient(circle at 30% 50%, rgba(255,136,77,0.15) 0%, transparent 50%);
+            filter: blur(40px);
+            animation: floatSmoke 18s infinite alternate;
+        }
+        .smoke-layer:nth-child(2) {
+            background: radial-gradient(circle at 70% 80%, #ff884d20 0%, transparent 60%);
+            filter: blur(60px);
+            animation-duration: 24s;
+        }
+        @keyframes floatSmoke {
+            0% { transform: translateY(0) scale(1); opacity: 0.2; }
+            100% { transform: translateY(-20px) scale(1.05); opacity: 0.35; }
+        }
+        
+        /* Шапка */
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1.2rem 4%; background: rgba(7,9,14,0.85); backdrop-filter: blur(12px);
+            border-bottom: 1px solid #ff884d30; position: sticky; top: 0; z-index: 100;
+            flex-wrap: wrap; gap: 1rem;
+        }
+        .logo {
+            font-size: 2rem; font-weight: 800;
+            background: linear-gradient(135deg, var(--neon-orange), var(--neon-purple));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 15px var(--neon-orange);
+        }
+        nav { display: flex; gap: 2rem; font-weight: 600; flex-wrap: wrap; }
+        nav a { color: #ffd5b3; text-decoration: none; transition: 0.3s; }
+        nav a:hover { color: white; text-shadow: 0 0 10px var(--neon-orange); }
+        
+        .admin-link {
+            background: rgba(170,85,255,0.2);
+            border: 1px solid var(--neon-purple);
+            color: #ffd5b3;
+            padding: 0.4rem 1.2rem;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            text-decoration: none;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .admin-link:hover {
+            background: rgba(170,85,255,0.4);
+            box-shadow: 0 0 20px var(--neon-purple);
+            color: white;
+        }
+        
+        .header-btn {
+            background: transparent; border: 2px solid var(--neon-orange);
+            color: #ffd5b3; padding: 0.6rem 1.8rem; border-radius: 50px;
+            text-decoration: none; box-shadow: 0 0 10px var(--neon-purple);
+            transition: 0.3s;
+        }
+        .header-btn:hover {
+            background: #ff884d20;
+            box-shadow: 0 0 30px var(--neon-orange);
+            color: white;
+        }
+        
+        /* Hero */
+        .hero {
+            position: relative; min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            text-align: center; overflow: hidden;
+        }
+        .hero-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #0b0c10 0%, #1a1a2e 100%);
+            z-index: -2;
+        }
+        .hero h1 {
+            font-size: clamp(3rem, 10vw, 5rem);
+            background: linear-gradient(135deg, #ff9966, #b266ff);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+        .hero-sub {
+            font-size: clamp(1.5rem, 4vw, 2.2rem);
+            background: rgba(10,12,22,0.6); backdrop-filter: blur(5px);
+            padding: 0.6rem 2rem; border-radius: 60px;
+        }
+        
+        /* Общие стили */
+        section { padding: 5rem 5%; position: relative; z-index: 5; }
+        .section-title {
+            font-size: 2.8rem; text-align: center; margin-bottom: 3rem;
+            background: linear-gradient(135deg, var(--neon-orange), var(--neon-purple));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        
+        /* Меню */
+        .menu-container {
+            display: flex; flex-wrap: wrap; gap: 2rem; justify-content: center;
+        }
+        .menu-category {
+            background: #0b0c14e0; backdrop-filter: blur(8px);
+            border: 1px solid #ff884d40; border-radius: 36px;
+            padding: 2rem; flex: 1 1 280px; max-width: 380px;
+            transition: 0.3s;
+        }
+        .menu-category:hover {
+            border-color: #ff9966; box-shadow: 0 0 40px #aa55ff60;
+            transform: translateY(-8px);
+        }
+        .menu-category h3 { color: #ffd5b3; margin-bottom: 1.5rem; }
+        .menu-item {
+            display: flex; justify-content: space-between;
+            margin-bottom: 1rem; border-bottom: 1px dotted #ff884d40;
+            padding-bottom: 0.5rem;
+        }
+        .menu-item span:last-child { color: var(--neon-orange); font-weight: 800; }
+        
+        /* 2D Зал - СТАТИЧНЫЙ НО СТАТУСЫ ЗАГРУЖАЮТСЯ */
+        .hall-container {
+            max-width: 900px; margin: 0 auto;
+            background: rgba(10,12,22,0.7); backdrop-filter: blur(10px);
+            border: 2px solid #ff884d30; border-radius: 60px;
+            padding: 3rem 2rem;
+        }
+        .hall-entrance {
+            text-align: center; margin-bottom: 3rem;
+            padding: 1rem; border-bottom: 2px dashed #ff884d60;
+        }
+        .hall-entrance span {
+            background: #0b0c14; padding: 0.5rem 2rem;
+            border-radius: 40px; border: 1px solid var(--neon-orange);
+        }
+        .tables-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        /* СТОЛЫ С ДИНАМИЧЕСКИМИ СТАТУСАМИ */
+        .table-card {
+            background: #0f111c;
+            border: 2px solid;
+            border-radius: 30px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: 0.3s;
+        }
+        
+        /* Статусы столов */
+        .table-card.status-free {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 20px rgba(74,255,141,0.3);
+        }
+        .table-card.status-free:hover {
+            transform: translateY(-5px);
+            border-color: var(--neon-purple);
+            box-shadow: 0 0 40px var(--neon-purple);
+        }
+        
+        .table-card.status-occupied {
+            border-color: var(--neon-red);
+            box-shadow: 0 0 20px rgba(255,77,77,0.3);
+            opacity: 0.8;
+        }
+        
+        .table-card.status-maintenance {
+            border-color: var(--neon-yellow);
+            box-shadow: 0 0 20px rgba(255,170,51,0.3);
+            opacity: 0.8;
+        }
+        
+        .table-number {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #ffd5b3;
+            text-shadow: 0 0 10px var(--neon-orange);
+            margin-bottom: 0.5rem;
+        }
+        .table-icon {
+            font-size: 2.5rem;
+            margin: 0.5rem 0;
+        }
+        .table-sofas {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin: 0.5rem 0;
+        }
+        .table-hookah {
+            font-size: 1.2rem;
+            margin: 0.5rem 0;
+            color: var(--neon-orange);
+        }
+        
+        /* Бейдж статуса */
+        .table-status-badge {
+            display: inline-block;
+            margin-top: 0.5rem;
+            padding: 0.3rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .status-free .table-status-badge {
+            background: rgba(74,255,141,0.1);
+            border: 1px solid var(--neon-green);
+            color: var(--neon-green);
+        }
+        
+        .status-occupied .table-status-badge {
+            background: rgba(255,77,77,0.1);
+            border: 1px solid var(--neon-red);
+            color: var(--neon-red);
+        }
+        
+        .status-maintenance .table-status-badge {
+            background: rgba(255,170,51,0.1);
+            border: 1px solid var(--neon-yellow);
+            color: var(--neon-yellow);
+        }
+        
+        .hall-note {
+            text-align: center;
+            margin-top: 2rem;
+            color: var(--neon-purple);
+            opacity: 0.8;
+        }
+        
+        /* Форма бронирования */
+        .booking-form {
+            max-width: 800px; margin: 0 auto;
+            background: #0b0c14d0; backdrop-filter: blur(12px);
+            padding: 3rem; border-radius: 60px;
+            border: 1px solid #ff884d50;
+        }
+        .form-grid { display: flex; flex-direction: column; gap: 1.8rem; }
+        .input-field {
+            background: #07090e; border: 2px solid #ff884d80;
+            border-radius: 50px; padding: 1rem 2rem;
+            color: white; font-size: 1.1rem;
+            font-family: inherit;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: var(--neon-purple);
+            box-shadow: 0 0 30px var(--neon-purple);
+        }
+        
+        /* Селектор столов */
+        .table-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+        }
+        .table-btn {
+            background: transparent;
+            border: 2px solid var(--neon-orange);
+            color: #ffd5b3;
+            padding: 0.8rem 1.8rem;
+            border-radius: 40px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.3s;
+            flex: 1 0 auto;
+            max-width: 140px;
+        }
+        .table-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px var(--neon-orange);
+            background: rgba(255,136,77,0.1);
+        }
+        .table-btn.active {
+            background: var(--neon-orange);
+            color: #0b0c10;
+            box-shadow: 0 0 30px var(--neon-orange);
+            border-color: var(--neon-purple);
+        }
+        .table-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            border-color: #666;
+        }
+        
+        /* Селектор времени */
+        .time-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 1rem;
+            margin: 0.5rem 0 1rem;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 1.5rem;
+            background: #0b0c14;
+            border-radius: 40px;
+            border: 1px solid var(--neon-orange);
+        }
+        
+        .time-slot {
+            background: #0f111c;
+            border: 2px solid var(--neon-orange);
+            color: #ffd5b3;
+            padding: 0.8rem;
+            border-radius: 30px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        
+        .time-slot:hover {
+            background: rgba(255,136,77,0.2);
+            transform: scale(1.05);
+            box-shadow: 0 0 30px var(--neon-orange);
+            border-color: var(--neon-purple);
+        }
+        
+        .time-slot.selected {
+            background: var(--neon-orange);
+            color: #0b0c10;
+            border-color: var(--neon-purple);
+            box-shadow: 0 0 40px var(--neon-orange);
+        }
+        
+        .time-slot.booked {
+            border-color: var(--neon-red);
+            opacity: 0.4;
+            cursor: not-allowed;
+            background: rgba(255,77,77,0.1);
+            text-decoration: line-through;
+        }
+        
+        .submit-btn {
+            background: transparent; border: 3px solid;
+            border-image: linear-gradient(45deg, var(--neon-orange), var(--neon-purple)) 1;
+            color: white; padding: 1.2rem; font-size: 1.6rem;
+            border-radius: 80px; cursor: pointer; margin-top: 1rem;
+            transition: 0.3s;
+            font-weight: 800;
+        }
+        .submit-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, #ff884d30, #aa55ff30);
+            box-shadow: 0 0 50px var(--neon-orange);
+            transform: scale(1.02);
+        }
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .form-message { 
+            text-align: center; 
+            margin-top: 1rem; 
+            font-weight: 600;
+        }
+        
+        /* Контакты */
+        .contacts-row {
+            display: flex; flex-wrap: wrap; justify-content: space-around;
+            gap: 2rem; background: #0b0c14b0; backdrop-filter: blur(8px);
+            border-radius: 60px; padding: 3rem;
+            border: 1px solid var(--neon-orange);
+        }
+        .contact-item { 
+            font-size: 1.2rem; 
+            color: #ffd5b3;
+        }
+        .contact-item a { 
+            color: #ffd5b3; 
+            text-decoration: none;
+            border-bottom: 1px solid var(--neon-purple);
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 700px) {
+            header { flex-direction: column; text-align: center; }
+            nav { justify-content: center; }
+            .tables-grid { grid-template-columns: 1fr; }
+            .table-btn { max-width: none; }
+            .time-selector {
+                grid-template-columns: repeat(3, 1fr);
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Дым -->
+    <div class="smoke-bg">
+        <div class="smoke-layer"></div>
+        <div class="smoke-layer"></div>
+    </div>
+
+    <!-- Шапка -->
+    <header>
+        <div class="logo">4 CLOUDS</div>
+        <nav>
+            <a href="#menu">Меню</a>
+            <a href="#hall">Зал</a>
+            <a href="#booking">Бронь</a>
+            <a href="#contacts">Контакты</a>
+            <a href="admin.html" class="admin-link" target="_blank">⚡ Админка</a>
+        </nav>
+        <a href="#booking" class="header-btn">Забронировать</a>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+            <h1>Атмосфера дыма и вкуса</h1>
+            <div class="hero-sub">Ежедневно 15:00 — 03:00</div>
+        </div>
+    </section>
+
+    <!-- Меню -->
+    <section id="menu">
+        <h2 class="section-title">МЕНЮ</h2>
+        <div class="menu-container">
+            <div class="menu-category">
+                <h3>🍂 Табак</h3>
+                <div class="menu-item"><span>Burn (мятный)</span> <span>1200₽</span></div>
+                <div class="menu-item"><span>Северный</span> <span>1300₽</span></div>
+                <div class="menu-item"><span>Цитрус</span> <span>1250₽</span></div>
+                <div class="menu-item"><span>Тропик</span> <span>1400₽</span></div>
+                <div class="menu-item"><span>Шоколад</span> <span>1350₽</span></div>
+            </div>
+            <div class="menu-category">
+                <h3>🍵 Чаи</h3>
+                <div class="menu-item"><span>Облепиховый</span> <span>550₽</span></div>
+                <div class="menu-item"><span>Имбирный</span> <span>500₽</span></div>
+                <div class="menu-item"><span>Молочный улун</span> <span>600₽</span></div>
+                <div class="menu-item"><span>Марокканский</span> <span>580₽</span></div>
+                <div class="menu-item"><span>Клубничный</span> <span>620₽</span></div>
+            </div>
+            <div class="menu-category">
+                <h3>🧪 Миксы</h3>
+                <div class="menu-item"><span>Лимон-мята</span> <span>1500₽</span></div>
+                <div class="menu-item"><span>Грейпфрут</span> <span>1600₽</span></div>
+                <div class="menu-item"><span>Ягодный</span> <span>1550₽</span></div>
+                <div class="menu-item"><span>Манго</span> <span>1650₽</span></div>
+                <div class="menu-item"><span>Кола-вишня</span> <span>1450₽</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2D Зал - СТАТУСЫ ЗАГРУЖАЮТСЯ ИЗ АДМИНКИ -->
+    <section id="hall">
+        <h2 class="section-title">СХЕМА ЗАЛА</h2>
+        <div class="hall-container">
+            <div class="hall-entrance"><span>🚪 ВХОД</span></div>
+            <div class="tables-grid" id="hallTables">
+                <!-- Столы будут загружены через JS -->
+            </div>
+            <div class="hall-note">✨ Актуальная информация о доступности столов ✨</div>
+        </div>
+    </section>
+
+    <!-- Форма бронирования -->
+    <section id="booking">
+        <h2 class="section-title">ЗАБРОНИРОВАТЬ СТОЛ</h2>
+        <div class="booking-form">
+            <form id="bookingForm" class="form-grid">
+                <input type="text" class="input-field" id="name" placeholder="👤 Ваше имя" required>
+                <input type="tel" class="input-field" id="phone" placeholder="📞 Телефон" required>
+                
+                <div style="color: #ffd5b3; font-weight: 600;">🪑 Выберите стол:</div>
+                <div class="table-selector" id="tableSelector">
+                    <!-- Кнопки будут загружены через JS -->
+                </div>
+                
+                <div style="color: #ffd5b3; font-weight: 600;">⏰ Выберите время:</div>
+                <div class="time-selector" id="timeSelector"></div>
+                <input type="hidden" id="selectedTime" value="">
+                
+                <button type="submit" class="submit-btn" id="submitBtn">Забронировать</button>
+                <div id="formResult" class="form-message"></div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Контакты -->
+    <section id="contacts">
+        <div class="contacts-row">
+            <div class="contact-item">📍 ул. Дымная, 4, Москва</div>
+            <div class="contact-item">📞 +7 (999) 123-45-67</div>
+            <div class="contact-item">✈️ <a href="https://t.me/fourclouds_bar" target="_blank">@fourclouds_bar</a></div>
+        </div>
+        <div class="footer-copy" style="text-align:center; margin-top:2rem; opacity:0.5;">© 4 CLOUDS</div>
+    </section>
+
+    <script>
+        // Telegram токены
+        const BOT_TOKEN = '7918718952:AAEC5LjhyK-gW-xdntLsj0M6cmeb1Rdkuyk';
+        const CHAT_ID = '1066867845';
+        
+        let selectedTable = 'Стол №1';
+        let selectedTime = '';
+        let tableStatuses = {
+            1: 'free',
+            2: 'free',
+            3: 'free',
+            4: 'free'
+        };
+        let bookings = [];
+        
+        // Доступное время
+        const timeSlots = [
+            "15:00", "16:00", "17:00", "18:00", "19:00", 
+            "20:00", "21:00", "22:00", "23:00", "00:00", 
+            "01:00", "02:00", "03:00"
+        ];
+        
+        // Загрузка статусов из админки
+        function loadFromAdmin() {
+            try {
+                const savedStatuses = localStorage.getItem('4clouds_tableStatuses');
+                if (savedStatuses) {
+                    tableStatuses = JSON.parse(savedStatuses);
+                }
+                
+                const savedBookings = localStorage.getItem('4clouds_bookings');
+                if (savedBookings) {
+                    bookings = JSON.parse(savedBookings);
+                }
+                
+                console.log('Data loaded from admin:', { tableStatuses, bookings });
+            } catch (e) {
+                console.error('Error loading data:', e);
+            }
+        }
+        
+        // Рендер столов в зале
+        function renderHallTables() {
+            const container = document.getElementById('hallTables');
+            if (!container) return;
+            
+            let html = '';
+            for (let i = 1; i <= 4; i++) {
+                const status = tableStatuses[i] || 'free';
+                const statusText = {
+                    'free': 'СВОБОДЕН',
+                    'occupied': 'ЗАНЯТ',
+                    'maintenance': 'ТЕХОБСЛУЖИВАНИЕ'
+                }[status] || 'СВОБОДЕН';
+                
+                html += `
+                    <div class="table-card status-${status}">
+                        <div class="table-number">СТОЛ №${i}</div>
+                        <div class="table-icon">🪴</div>
+                        <div class="table-sofas">
+                            <span>🛋️</span>
+                            <span>🛋️</span>
+                        </div>
+                        <div class="table-hookah">💨 Кальян</div>
+                        <div class="table-status-badge">${statusText}</div>
+                    </div>
+                `;
+            }
+            
+            container.innerHTML = html;
+        }
+        
+        // Рендер кнопок столов в форме
+        function renderTableButtons() {
+            const container = document.getElementById('tableSelector');
+            if (!container) return;
+            
+            let html = '';
+            for (let i = 1; i <= 4; i++) {
+                const status = tableStatuses[i] || 'free';
+                const isAvailable = status === 'free';
+                const disabled = !isAvailable ? 'disabled' : '';
+                
+                html += `
+                    <button type="button" 
+                            class="table-btn" 
+                            data-table="Стол №${i}"
+                            ${disabled}
+                            onclick="selectTable(this, 'Стол №${i}')">
+                        СТОЛ №${i} ${!isAvailable ? '🔒' : ''}
+                    </button>
+                `;
+            }
+            
+            container.innerHTML = html;
+            
+            // Активируем первый доступный стол
+            const firstAvailable = Object.entries(tableStatuses).find(([id, status]) => status === 'free');
+            if (firstAvailable) {
+                const btn = document.querySelector(`.table-btn[data-table="Стол №${firstAvailable[0]}"]`);
+                if (btn) {
+                    btn.classList.add('active');
+                    selectedTable = `Стол №${firstAvailable[0]}`;
+                }
+            } else {
+                // Если нет свободных, активируем первый
+                const firstBtn = document.querySelector('.table-btn');
+                if (firstBtn) {
+                    firstBtn.classList.add('active');
+                    selectedTable = firstBtn.dataset.table;
+                }
+            }
+        }
+        
+        // Рендер времени
+        function renderTimeSlots() {
+            const container = document.getElementById('timeSelector');
+            if (!container) return;
+            
+            // Получаем забронированное время для выбранного стола
+            const tableId = parseInt(selectedTable.replace(/\D/g, ''));
+            const tableBookings = bookings.filter(b => b.table === selectedTable);
+            const bookedTimes = tableBookings.map(b => b.datetime.split(' ')[1]);
+            
+            let html = '';
+            timeSlots.forEach(time => {
+                const isBooked = bookedTimes.includes(time);
+                html += `
+                    <div class="time-slot ${isBooked ? 'booked' : ''}" 
+                         data-time="${time}"
+                         onclick="${!isBooked ? `selectTime('${time}')` : ''}">
+                        ${time}
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+        
+        // Выбор стола
+        window.selectTable = function(btn, tableName) {
+            if (btn.disabled) return;
+            
+            document.querySelectorAll('.table-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            selectedTable = tableName;
+            
+            // Обновляем доступное время для выбранного стола
+            renderTimeSlots();
+            document.getElementById('selectedTime').value = '';
+            selectedTime = '';
+        };
+        
+        // Выбор времени
+        window.selectTime = function(time) {
+            document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+            event.target.classList.add('selected');
+            selectedTime = time;
+            document.getElementById('selectedTime').value = time;
+        };
+        
+        // Отправка формы
+        async function handleSubmit(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const time = selectedTime;
+            const resultDiv = document.getElementById('formResult');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            if (!name || !phone || !time) {
+                showMessage('❌ Заполните все поля и выберите время');
+                return;
+            }
+            
+            const phoneDigits = phone.replace(/\D/g, '');
+            if (phoneDigits.length < 10 || phoneDigits.length > 12) {
+                showMessage('❌ Телефон должен содержать 10-12 цифр');
+                return;
+            }
+            
+            // Проверяем доступность стола
+            const tableId = parseInt(selectedTable.replace(/\D/g, ''));
+            if (tableStatuses[tableId] !== 'free') {
+                showMessage('❌ Этот стол сейчас недоступен');
+                return;
+            }
+            
+            submitBtn.disabled = true;
+            showMessage('⏳ Отправка...', '#ff884d');
+            
+            // Получаем сегодняшнюю дату
+            const today = new Date();
+            const dateStr = `${today.getDate()}.${today.getMonth()+1}.${today.getFullYear()}`;
+            
+            const message = `🔥 <b>НОВАЯ БРОНЬ В 4 CLOUDS</b>%0A%0A👤 Имя: ${encodeURIComponent(name)}%0A📞 Телефон: ${encodeURIComponent(phone)}%0A🪑 Стол: ${encodeURIComponent(selectedTable)}%0A⏰ Время: ${encodeURIComponent(dateStr + ' ' + time)}`;
+            
+            const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage?chat_id=${CHAT_ID}&text=${message}&parse_mode=HTML`;
+            
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.ok) {
+                    showMessage('✅ Стол успешно забронирован!', '#4aff8d');
+                    
+                    // Сохраняем в админку
+                    const newBooking = {
+                        id: Date.now() + Math.random(),
+                        name: name,
+                        phone: phone,
+                        table: selectedTable,
+                        datetime: `${dateStr} ${time}`,
+                        timestamp: new Date().toISOString()
+                    };
+                    
+                    bookings.push(newBooking);
+                    localStorage.setItem('4clouds_bookings', JSON.stringify(bookings));
+                    
+                    // Очищаем форму
+                    e.target.reset();
+                    document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+                    selectedTime = '';
+                    
+                    // Обновляем время для текущего стола
+                    renderTimeSlots();
+                } else {
+                    showMessage('❌ Ошибка отправки');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('❌ Ошибка соединения');
+            } finally {
+                submitBtn.disabled = false;
+            }
+        }
+        
+        function showMessage(text, color = '#ff7733', timeout = 5000) {
+            const resultDiv = document.getElementById('formResult');
+            resultDiv.textContent = text;
+            resultDiv.style.color = color;
+            
+            setTimeout(() => {
+                resultDiv.textContent = '';
+            }, timeout);
+        }
+        
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFromAdmin();
+            renderHallTables();
+            renderTableButtons();
+            renderTimeSlots();
+            
+            document.getElementById('bookingForm').addEventListener('submit', handleSubmit);
+            
+            // Плавный скролл
+            document.querySelectorAll('nav a, .header-btn').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    const href = link.getAttribute('href');
+                    if (href && href.startsWith('#')) {
+                        e.preventDefault();
+                        const target = document.querySelector(href);
+                        if (target) {
+                            target.scrollIntoView({ behavior: 'smooth' });
+                        }
+                    }
+                });
+            });
+            
+            // Обновляем статусы каждые 5 секунд
+            setInterval(() => {
+                loadFromAdmin();
+                renderHallTables();
+                renderTableButtons();
+                renderTimeSlots();
+            }, 5000);
+        });
+    </script>
+</body>
+</html>
